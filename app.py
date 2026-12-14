@@ -48,7 +48,10 @@ def search_estate():
 def ask_ai():
 	if request.method == 'POST':
 		question = request.form['question_ai']
-		answer = gemini.ask_question( question )
+		try:
+			answer = gemini.ask_question( question )
+		except Exception as e:
+			answer = f'AI service error: {e}'
 	else:
 		question = ''
 		answer = ''

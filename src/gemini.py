@@ -4,17 +4,28 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-api_key = os.getenv( 'GEMINI_API_KEY' )
-
-if not api_key:
-	raise ValueError( 'Can`t find GEMINI_API_KEY, please check your .env file.' )
-
-genai.configure( api_key = api_key )
-
-model = genai.GenerativeModel( 'gemini-1.5-flash-latest' )
+_model = None
 
 
-def ask_question(question):
+def _get_model():
+	global _model
+	if _model is not None:
+		return _model
+
+	api_key = os.getenv( 'GEMINI_API_KEY' )
+	if not api_key:
+		return None
+
+	genai.configure( api_key = api_key )
+	_model = genai.GenerativeModel( 'gemini-1.5-flash-latest' )
+	return _model
+
+
+def ask_question( question ):
+	model = _get_model()
+	if model is None:
+		return 'GEMINI_API_KEY is not configured. AI feature is unavailable.'
+
 	answer = model.generate_content( question )
 
 	if answer.parts:
